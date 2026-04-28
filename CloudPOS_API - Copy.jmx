@@ -1,0 +1,1333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="CloudPOS_API_Load_Testing">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+    </TestPlan>
+    <hashTree>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="CloudPOS Base URL">
+        <stringProp name="HTTPSampler.domain">3.88.104.220</stringProp>
+        <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+          <collectionProp name="Arguments.arguments"/>
+        </elementProp>
+        <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="Login Crednetials CSV ">
+        <stringProp name="delimiter">,</stringProp>
+        <stringProp name="fileEncoding"></stringProp>
+        <stringProp name="filename">D:/JMeter-5.6.3/Collection/CloudPOS/dataCSV/login.csv</stringProp>
+        <boolProp name="ignoreFirstLine">true</boolProp>
+        <boolProp name="quotedData">false</boolProp>
+        <boolProp name="recycle">true</boolProp>
+        <stringProp name="shareMode">shareMode.all</stringProp>
+        <boolProp name="stopThread">false</boolProp>
+        <stringProp name="variableNames">username,password</stringProp>
+      </CSVDataSet>
+      <hashTree/>
+      <kg.apc.jmeter.threads.UltimateThreadGroup guiclass="kg.apc.jmeter.threads.UltimateThreadGroupGui" testclass="kg.apc.jmeter.threads.UltimateThreadGroup" testname="jp@gc - Ultimate Thread Group ">
+        <collectionProp name="ultimatethreadgroupdata">
+          <collectionProp name="1492438648">
+            <stringProp name="52">4</stringProp>
+            <stringProp name="48">0</stringProp>
+            <stringProp name="48">0</stringProp>
+            <stringProp name="-1859169767">70000000</stringProp>
+            <stringProp name="0"></stringProp>
+          </collectionProp>
+        </collectionProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <intProp name="LoopController.loops">-1</intProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+      </kg.apc.jmeter.threads.UltimateThreadGroup>
+      <hashTree>
+        <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
+          <collectionProp name="HeaderManager.headers">
+            <elementProp name="" elementType="Header">
+              <stringProp name="Header.name">Accept</stringProp>
+              <stringProp name="Header.value">application/json</stringProp>
+            </elementProp>
+            <elementProp name="" elementType="Header">
+              <stringProp name="Header.name">Content-Type</stringProp>
+              <stringProp name="Header.value">application/json</stringProp>
+            </elementProp>
+            <elementProp name="" elementType="Header">
+              <stringProp name="Header.name">Authorization</stringProp>
+              <stringProp name="Header.value">Bearer ${Token}</stringProp>
+            </elementProp>
+          </collectionProp>
+        </HeaderManager>
+        <hashTree/>
+        <ConstantThroughputTimer guiclass="TestBeanGUI" testclass="ConstantThroughputTimer" testname="Constant Throughput Timer" enabled="true">
+          <intProp name="calcMode">3</intProp>
+          <doubleProp>
+            <name>throughput</name>
+            <value>5000.0</value>
+            <savedValue>0.0</savedValue>
+          </doubleProp>
+        </ConstantThroughputTimer>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST  -----&gt; User Login">
+          <stringProp name="HTTPSampler.port">5000</stringProp>
+          <stringProp name="HTTPSampler.path">/api/auth/login</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&#xd;
+  &quot;password&quot;: &quot;${password}&quot;,&#xd;
+  &quot;username&quot;: &quot;${username}&quot;&#xd;
+}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Login_Bearer Token Extractor" enabled="true">
+            <stringProp name="JSONPostProcessor.referenceNames">Token</stringProp>
+            <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.token.accessToken</stringProp>
+            <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+          </JSONPostProcessor>
+          <hashTree/>
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Login Response Assertion" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters"></stringProp>
+            <stringProp name="filename"></stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">def token = vars.get(&quot;Token&quot;)
+def error = vars.get(&quot;error&quot;)
+
+log.info(&quot;Extracted Authorization: &quot; + token)
+log.info(&quot;Extracted error: &quot; + error)
+
+// Case 1: API returned error (only if not OK)
+if (error != null &amp;&amp; !error.equals(&quot;OK&quot;) &amp;&amp; !error.trim().isEmpty()) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;Login FAILED → API Error: &quot; + error)
+}
+
+// Case 2: Token missing or invalid
+else if (token == null || token == &quot;NOT_Recived from Login API&quot; || token.trim().isEmpty()) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;Login FAILED → Token Not Genearted&quot;)
+}
+
+// Case 3: Success
+else {
+    AssertionResult.setFailure(false)
+}</stringProp>
+            <stringProp name="TestPlan.comments">Validating Admin Toekn in reponse body</stringProp>
+          </JSR223Assertion>
+          <hashTree/>
+        </hashTree>
+        <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Token Reusable Loop">
+          <stringProp name="LoopController.loops">100</stringProp>
+        </LoopController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET -----&gt; Retrieve bulk Items">
+            <stringProp name="HTTPSampler.port">5001</stringProp>
+            <stringProp name="HTTPSampler.path">/api/pos/products</stringProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="PageNumber" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">3</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                  <stringProp name="Argument.name">PageNumber</stringProp>
+                </elementProp>
+                <elementProp name="PageSize" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">1000</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                  <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                  <stringProp name="Argument.name">PageSize</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Body Extractor" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">productId</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs"> $.data.items[*].productId</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="JSON Body Response  Assertion" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">import groovy.json.JsonSlurper
+
+def response = prev.getResponseDataAsString()
+def json = new JsonSlurper().parseText(response)
+
+// validate productName exists
+def found = json.data.items.any { item -&gt;
+    item.productName != null &amp;&amp;
+    item.productName.toString().trim().length() &gt; 0
+}
+
+if (found) {
+    log.info(&quot;SUCCESS: productName found in GET response&quot;)
+} else {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&apos;productName missing at $.data.items[*].productName&apos;)
+}</stringProp>
+            </JSR223Assertion>
+            <hashTree/>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="GET Item--&gt; JSON Extractor--&gt; POST  Sale Body-&gt;POST Stock Adjust" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">productId;productName;price;upc;stock;barcode</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.items[*].productId; $.data.items[*].productName; $.data.items[*].prices[0].price; $.data.items[*].prices[0].upcCode; $.data.items[*].stockQuantity; $.data.items[*].barcode</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">-1;-1;-1;-1;-1;-1</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues">NA;NA;0;NA;0;NA</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname=" GET Response Save PostProcessor" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">def response = prev.getResponseDataAsString()
+
+if(response != null &amp;&amp; response.trim().length() &gt; 0){
+    vars.put(&quot;getResponse&quot;, response)
+    log.info(&quot;GET response stored successfully&quot;)
+}else{
+    log.info(&quot;GET response empty&quot;)
+}</stringProp>
+            </JSR223PostProcessor>
+            <hashTree/>
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="ZeroStocks  PostProcessor" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">import groovy.json.JsonSlurper
+
+def response = prev.getResponseDataAsString()
+def json = new JsonSlurper().parseText(response)
+
+def items = json?.data?.items
+if(items == null){
+    items = json?.data
+}
+
+if(items == null || items.size() == 0){
+    log.info(&quot;No products found&quot;)
+    return
+}
+
+int count = 0
+
+for(item in items){
+
+    def qty = 0
+    if(item.stockQty != null){
+        qty = item.stockQty as int
+    } else if(item.stockQuantity != null){
+        qty = item.stockQuantity as int
+    }
+
+    if(qty == 0){
+        count++
+        vars.put(&quot;zeroStockIds_&quot; + count, item.productId.toString())
+        log.info(&quot;ZERO STOCK FOUND = &quot; + item.productId)
+    }
+}
+
+vars.put(&quot;zeroStockIds_matchNr&quot;, count.toString())
+
+log.info(&quot;Total Zero Stock Items = &quot; + count)</stringProp>
+            </JSR223PostProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET   -----&gt;  Sub Categories" enabled="false">
+            <stringProp name="HTTPSampler.port">5001</stringProp>
+            <stringProp name="HTTPSampler.path">/api/sub-categories</stringProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor for CategoryId &amp; SubCategoryId" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">categoryId;subCategoryId</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.items[0].categoryId; $.data.items[0].subCategoryId</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">1;1</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues">0;0</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Response  Assertion for Cat_ID , SubCat_ID" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">def categoryId    = vars.get(&quot;categoryId&quot;)
+def subCategoryId = vars.get(&quot;subCategoryId&quot;)
+
+if (categoryId == null || categoryId.trim().isEmpty() || categoryId == &quot;0&quot;) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;Validation Failed: categoryId not extracted&quot;)
+    return
+}
+
+if (subCategoryId == null || subCategoryId.trim().isEmpty() || subCategoryId == &quot;0&quot;) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;Validation Failed: subCategoryId not extracted&quot;)
+    return
+}
+
+// Optional numeric validation
+try {
+    Integer.parseInt(categoryId)
+    Integer.parseInt(subCategoryId)
+} catch(Exception e) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;Validation Failed: categoryId/subCategoryId not numeric&quot;)
+    return
+}
+
+AssertionResult.setFailure(false)
+log.info(&quot;GET SubCategory Assertion Passed | categoryId=&quot; + categoryId +
+         &quot; | subCategoryId=&quot; + subCategoryId)</stringProp>
+            </JSR223Assertion>
+            <hashTree/>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Random cat &amp; Subcat for Item Body" enabled="true">
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="script">vars.put(&quot;SubCategoryResponse&quot;, prev.getResponseDataAsString())</stringProp>
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="TestPlan.comments">Generate Fake data</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET    -----&gt; UOM " enabled="false">
+            <stringProp name="HTTPSampler.port">5001</stringProp>
+            <stringProp name="HTTPSampler.path">/api/uoms</stringProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+              <collectionProp name="Arguments.arguments"/>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor for UOM ID" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">uomid</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.items[*].uomId</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+              <stringProp name="Sample.scope">all</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Save JSon UOM reponse" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">/*
+Save full GET UOM response
+*/
+
+def response = prev.getResponseDataAsString()
+
+vars.put(&quot;uomPayload&quot;, response)
+
+log.info(&quot;GET UOM payload saved&quot;)</stringProp>
+            </JSR223PostProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST  -----&gt; Ring a Sale" enabled="true">
+            <stringProp name="HTTPSampler.port">5001</stringProp>
+            <stringProp name="HTTPSampler.path">/api/orders</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;orderId&quot;: 0,&#xd;
+  &quot;orderNumber&quot;: &quot;${orderNumber}&quot;,&#xd;
+  &quot;customerId&quot;: ${customerId},&#xd;
+  &quot;customerName&quot;: &quot;&quot;,&#xd;
+  &quot;orderDate&quot;: &quot;${currentDate}&quot;,&#xd;
+  &quot;orderStatus&quot;: &quot;COMPLETED&quot;,&#xd;
+  &quot;orderSource&quot;: &quot;POS&quot;,&#xd;
+  &quot;sourceReference&quot;: &quot;&quot;,&#xd;
+&#xd;
+  &quot;markupPercent&quot;: 0,&#xd;
+  &quot;markupAmount&quot;: 0,&#xd;
+&#xd;
+  &quot;subtotal&quot;: ${subtotal},&#xd;
+  &quot;taxAmount&quot;: ${taxAmount},&#xd;
+  &quot;discountAmount&quot;: 0,&#xd;
+  &quot;depositAmount&quot;: 0,&#xd;
+  &quot;totalAmount&quot;: ${totalAmount},&#xd;
+&#xd;
+  &quot;notes&quot;: &quot;🚀🚀🚀🚀🚀  JMeter Load Testing.......&quot;,&#xd;
+&#xd;
+  &quot;items&quot;: [&#xd;
+    {&#xd;
+      &quot;productId&quot;: ${finalProductId},&#xd;
+      &quot;productName&quot;: &quot;${finalProductName}&quot;,&#xd;
+      &quot;quantity&quot;: ${qty},&#xd;
+      &quot;price&quot;: ${finalPrice},&#xd;
+      &quot;priceType&quot;: &quot;sale&quot;,&#xd;
+      &quot;discount&quot;: 0,&#xd;
+      &quot;tax&quot;: ${taxAmount},&#xd;
+      &quot;deposit&quot;: 0,&#xd;
+      &quot;totalPrice&quot;: ${itemTotalPrice},&#xd;
+      &quot;upc&quot;: &quot;${finalUpc}&quot;,&#xd;
+      &quot;status&quot;: &quot;PAID&quot;&#xd;
+    }&#xd;
+  ],&#xd;
+&#xd;
+  &quot;payments&quot;: [&#xd;
+    {&#xd;
+      &quot;paymentId&quot;: 0,&#xd;
+      &quot;orderId&quot;: 0,&#xd;
+      &quot;paymentMethod&quot;: &quot;CASH&quot;,&#xd;
+      &quot;paymentReference&quot;: {},&#xd;
+      &quot;amount&quot;: ${totalAmount},&#xd;
+      &quot;appliedMarkupPercent&quot;: 0,&#xd;
+      &quot;appliedMarkupAmount&quot;: 0,&#xd;
+      &quot;paymentDate&quot;: &quot;${currentDate}&quot;,&#xd;
+      &quot;status&quot;: &quot;COMPLETED&quot;&#xd;
+    }&#xd;
+  ],&#xd;
+&#xd;
+  &quot;userId&quot;: 15&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Saved GET JSON values in Dynamic POST PayLoad">
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="script">import groovy.json.JsonSlurper
+import java.util.Random
+import java.text.SimpleDateFormat
+import java.util.TimeZone
+import java.util.Calendar
+
+// ======================================================
+// SALES PREPROCESSOR
+// ======================================================
+
+// ------------------------------------------------------
+// RESET VARIABLES (SAFE DEFAULTS)
+// ------------------------------------------------------
+vars.put(&quot;finalProductId&quot;, &quot;1&quot;)
+vars.put(&quot;finalProductName&quot;, &quot;ITEM&quot;)
+vars.put(&quot;finalPrice&quot;, &quot;1.00&quot;)
+vars.put(&quot;finalUpc&quot;, &quot;111&quot;)
+vars.put(&quot;qty&quot;, &quot;1&quot;)
+vars.put(&quot;subtotal&quot;, &quot;1.00&quot;)
+vars.put(&quot;taxAmount&quot;, &quot;0.05&quot;)
+vars.put(&quot;itemTotalPrice&quot;, &quot;1.05&quot;)
+vars.put(&quot;totalAmount&quot;, &quot;1.05&quot;)
+vars.put(&quot;orderNumber&quot;, &quot;JM0000001&quot;)
+vars.put(&quot;currentDate&quot;, &quot;2025-01-01T09:00:00&quot;)
+vars.put(&quot;customerId&quot;, &quot;1&quot;)
+
+// ------------------------------------------------------
+// GLOBAL + PERSISTENT SALE COUNTER
+// ------------------------------------------------------
+def file = new File(&quot;D:/JMeter-5.6.3/saleCounter.txt&quot;)
+
+synchronized(this) {
+
+    int counterVal = 0
+
+    if (file.exists()) {
+        def txt = file.text.trim()
+        counterVal = txt ? txt as int : 0
+    }
+
+    counterVal = counterVal + 1
+
+    file.write(counterVal.toString())
+
+    props.put(&quot;saleCounter&quot;, counterVal.toString())
+    vars.put(&quot;saleCounter&quot;, counterVal.toString())
+}
+
+int counter = (vars.get(&quot;saleCounter&quot;) ?: &quot;1&quot;) as int
+
+// ------------------------------------------------------
+// READ GET RESPONSE
+// ------------------------------------------------------
+def response = vars.get(&quot;getResponse&quot;)
+
+if (response == null || response.trim().isEmpty()) {
+    throw new Exception(&quot;getResponse variable is empty&quot;)
+}
+
+// ------------------------------------------------------
+// PARSE JSON
+// ------------------------------------------------------
+def json = new JsonSlurper().parseText(response)
+def items = json?.data?.items
+
+if (items == null || items.size() == 0) {
+    throw new Exception(&quot;No products found&quot;)
+}
+
+// ------------------------------------------------------
+// FILTER VALID PRODUCTS
+// ------------------------------------------------------
+def validItems = items.findAll { item -&gt;
+
+    def stock = item.stockQuantity ?: item.stockQty ?: 0
+
+    def chkPrice = 0
+    if (item.prices &amp;&amp; item.prices.size() &gt; 0) {
+        chkPrice = item.prices[0].price ?: 0
+    } else if (item.price) {
+        chkPrice = item.price ?: 0
+    }
+
+    return stock &gt; 0 &amp;&amp; chkPrice &gt; 0
+}
+
+if (validItems.size() == 0) {
+    throw new Exception(&quot;No valid products found&quot;)
+}
+
+// ------------------------------------------------------
+// RANDOM PRODUCT
+// ------------------------------------------------------
+def rnd = new Random()
+def product = validItems[rnd.nextInt(validItems.size())]
+
+// ------------------------------------------------------
+// PRODUCT VALUES
+// ------------------------------------------------------
+String productId = product.productId.toString()
+String productName = product.productName.toString()
+
+double price = 0.0
+
+if (product.prices &amp;&amp; product.prices.size() &gt; 0) {
+    price = product.prices[0].price as double
+} else {
+    price = product.price as double
+}
+
+String upc = &quot;111&quot;
+
+if (product.prices &amp;&amp;
+    product.prices.size() &gt; 0 &amp;&amp;
+    product.prices[0].upcCode != null) {
+
+    upc = product.prices[0].upcCode.toString()
+}
+
+// ------------------------------------------------------
+// RANDOM CUSTOMER ID 1 TO 20
+// ------------------------------------------------------
+int customerId = rnd.nextInt(20) + 1
+vars.put(&quot;customerId&quot;, customerId.toString())
+
+// ------------------------------------------------------
+// RANDOM QTY 1 TO 5
+// ------------------------------------------------------
+int qty = rnd.nextInt(5) + 1
+vars.put(&quot;qty&quot;, qty.toString())
+
+// ------------------------------------------------------
+// CALCULATIONS
+// ------------------------------------------------------
+double subtotal = qty * price
+double taxAmount = subtotal * 0.05
+double totalAmount = subtotal + taxAmount
+
+// ------------------------------------------------------
+// UNIQUE ORDER NUMBER
+// ------------------------------------------------------
+String orderNo = &quot;JM&quot; +
+        (System.currentTimeMillis() % 10000000).toString().padLeft(7, &apos;0&apos;)
+
+// ------------------------------------------------------
+// DATE LOGIC
+// 300 SALES = NEXT DAY
+// START = 2025-01-01
+// SALES ONLY BETWEEN 9 AM TO 10 PM
+// ------------------------------------------------------
+int salesPerDay = 2OO
+
+int dayOffset = (counter - 1) / salesPerDay
+int saleNoToday = (counter - 1) % salesPerDay
+
+Calendar cal = Calendar.getInstance(TimeZone.getTimeZone(&quot;Asia/Kolkata&quot;))
+cal.set(2025, Calendar.JUNE, 1, 9, 0, 0)
+cal.set(Calendar.MILLISECOND, 0)
+
+cal.add(Calendar.DATE, dayOffset)
+
+// ------------------------------------------------------
+// SPREAD SALES FROM 9 AM TO 10 PM
+// 13 HOURS = 46800 SECONDS
+// ------------------------------------------------------
+int saleWindowSeconds = 13 * 60 * 60
+int secondsPerSale = saleWindowSeconds / salesPerDay
+
+cal.add(Calendar.SECOND, saleNoToday * secondsPerSale)
+
+// ------------------------------------------------------
+// FINAL FORMAT
+// ------------------------------------------------------
+def sdf = new SimpleDateFormat(&quot;yyyy-MM-dd&apos;T&apos;HH:mm:ss&quot;)
+sdf.setTimeZone(TimeZone.getTimeZone(&quot;Asia/Kolkata&quot;))
+
+String now = sdf.format(cal.getTime())
+
+vars.put(&quot;currentDate&quot;, now)
+
+// ------------------------------------------------------
+// SAVE VARIABLES
+// ------------------------------------------------------
+vars.put(&quot;finalProductId&quot;, productId)
+vars.put(&quot;finalProductName&quot;, productName)
+vars.put(&quot;finalPrice&quot;, String.format(&quot;%.2f&quot;, price))
+vars.put(&quot;finalUpc&quot;, upc)
+
+vars.put(&quot;subtotal&quot;, String.format(&quot;%.2f&quot;, subtotal))
+vars.put(&quot;taxAmount&quot;, String.format(&quot;%.2f&quot;, taxAmount))
+vars.put(&quot;itemTotalPrice&quot;, String.format(&quot;%.2f&quot;, totalAmount))
+vars.put(&quot;totalAmount&quot;, String.format(&quot;%.2f&quot;, totalAmount))
+
+vars.put(&quot;orderNumber&quot;, orderNo)
+
+// ------------------------------------------------------
+// LOGS
+// ------------------------------------------------------
+log.info(&quot;Sale Counter = &quot; + counter)
+log.info(&quot;Customer ID  = &quot; + vars.get(&quot;customerId&quot;))
+log.info(&quot;Order Date   = &quot; + now)
+log.info(&quot;Product      = &quot; + productName)
+log.info(&quot;Qty          = &quot; + qty)
+log.info(&quot;Total Amount = &quot; + totalAmount)</stringProp>
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="TestPlan.comments">Generate Fake data</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname=" Sale JSON Body Extractor" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">saleOrderId</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.orderId</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="POST Response Assertion" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">import groovy.json.JsonSlurper
+
+def code = prev.getResponseCode()
+
+if(code != &quot;200&quot; &amp;&amp; code != &quot;201&quot;){
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;POST Sale Failed. HTTP Code = &quot; + code)
+    return
+}
+
+def json = new JsonSlurper().parseText(prev.getResponseDataAsString())
+
+def orderId = json?.data?.orderId
+
+if(orderId == null){
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;Sale created but orderId missing&quot;)
+}else{
+    log.info(&quot;SUCCESS Sale Created OrderId = &quot; + orderId)
+}</stringProp>
+            </JSR223Assertion>
+            <hashTree/>
+          </hashTree>
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="IF Loop  -----&gt; Stock Adjustment ( Only StockQty &gt; 0)" enabled="true">
+            <stringProp name="IfController.condition">${__groovy((vars.get(&quot;zeroStockIds_matchNr&quot;) as int) &gt; 0)}</stringProp>
+            <boolProp name="IfController.evaluateAll">false</boolProp>
+            <boolProp name="IfController.useExpression">true</boolProp>
+          </IfController>
+          <hashTree>
+            <ForeachController guiclass="ForeachControlPanel" testclass="ForeachController" testname="ForEach Controller" enabled="true">
+              <stringProp name="ForeachController.inputVal">zeroStockIds_</stringProp>
+              <stringProp name="ForeachController.returnVal">currentProductId</stringProp>
+              <boolProp name="ForeachController.useSeparator">false</boolProp>
+            </ForeachController>
+            <hashTree>
+              <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST ------&gt;Stock Adjustment" enabled="true">
+                <stringProp name="HTTPSampler.port">5001</stringProp>
+                <stringProp name="HTTPSampler.path">/api/product/stock-adjust</stringProp>
+                <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+                <stringProp name="HTTPSampler.method">POST</stringProp>
+                <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+                <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+                <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                  <collectionProp name="Arguments.arguments">
+                    <elementProp name="" elementType="HTTPArgument">
+                      <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                      <stringProp name="Argument.value">{&#xd;
+ &quot;productId&quot;: ${currentProductId},&#xd;
+ &quot;locationId&quot;: 2,&#xd;
+ &quot;quantity&quot;: 500,&#xd;
+ &quot;reason&quot;: &quot;Auto update zero stock&quot;,&#xd;
+ &quot;notes&quot;: &quot;Stock added from JMeter&quot;&#xd;
+}</stringProp>
+                      <stringProp name="Argument.metadata">=</stringProp>
+                    </elementProp>
+                  </collectionProp>
+                </elementProp>
+              </HTTPSamplerProxy>
+              <hashTree>
+                <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters"></stringProp>
+                  <stringProp name="filename"></stringProp>
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">String productId = vars.get(&quot;currentProductId&quot;)
+
+vars.put(&quot;requestBody&quot;,&quot;&quot;)
+
+if(productId == null || productId.trim() == &quot;&quot;)
+{
+    log.info(&quot;No Product ID found&quot;)
+    return
+}
+
+String body = &quot;&quot;&quot;
+{
+  &quot;productId&quot;: ${productId},
+  &quot;locationId&quot;: 2,
+  &quot;quantity&quot;: 500,
+  &quot;reason&quot;: &quot;If Stock 0 only will Update, Other wise API Skips&quot;,
+  &quot;notes&quot;: &quot;Stock added from JMeter&quot;
+}
+&quot;&quot;&quot;
+
+vars.put(&quot;requestBody&quot;, body.trim())
+
+
+log.info(&quot;Current Product ID = &quot; + vars.get(&quot;currentProductId&quot;))
+log.info(&quot;Request Body = &quot; + vars.get(&quot;requestBody&quot;))</stringProp>
+                </JSR223PreProcessor>
+                <hashTree/>
+              </hashTree>
+            </hashTree>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST ------&gt;Create Purchase Orders" enabled="false">
+            <stringProp name="HTTPSampler.port">5001</stringProp>
+            <stringProp name="HTTPSampler.path">/api/purchase-orders</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;poDate&quot;: &quot;1961-06-11T06:24:00.644Z&quot;,&#xd;
+  &quot;supplierId&quot;: 5018,&#xd;
+  &quot;invoiceNumber&quot;: &quot;string&quot;,&#xd;
+  &quot;invoiceDate&quot;: &quot;1957-05-06T12:14:06.276Z&quot;,&#xd;
+  &quot;status&quot;: &quot;string&quot;,&#xd;
+  &quot;expectedDate&quot;: &quot;1955-08-02T23:31:39.013Z&quot;,&#xd;
+  &quot;receivedDate&quot;: &quot;1986-04-03T03:01:14.250Z&quot;,&#xd;
+  &quot;subtotal&quot;: 8524.94236656432,&#xd;
+  &quot;totalDeposit&quot;: 9923.922913421526,&#xd;
+  &quot;totalDiscount&quot;: 4712.6045315460115,&#xd;
+  &quot;totalTax&quot;: 9538.266171050176,&#xd;
+  &quot;totalAmount&quot;: 6015.615117188288,&#xd;
+  &quot;notes&quot;: &quot;string&quot;,&#xd;
+  &quot;userId&quot;: 7384,&#xd;
+  &quot;locationId&quot;: 1515,&#xd;
+  &quot;isTransfer&quot;: true,&#xd;
+  &quot;items&quot;: [&#xd;
+    {&#xd;
+      &quot;productId&quot;: 9036,&#xd;
+      &quot;productName&quot;: &quot;string&quot;,&#xd;
+      &quot;packQty&quot;: 6349,&#xd;
+      &quot;qtyOrdered&quot;: 9064,&#xd;
+      &quot;qtyReceived&quot;: 2261,&#xd;
+      &quot;cost&quot;: 9695.257637067107,&#xd;
+      &quot;tax&quot;: 6926.875152863549,&#xd;
+      &quot;discount&quot;: 4184.345247284556,&#xd;
+      &quot;deposit&quot;: 2218.0866308293857,&#xd;
+      &quot;vendorItemCode&quot;: &quot;string&quot;,&#xd;
+      &quot;vendorUpc&quot;: &quot;string&quot;,&#xd;
+      &quot;totalCost&quot;: 4931.0590370422115&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;productId&quot;: 9451,&#xd;
+      &quot;productName&quot;: &quot;string&quot;,&#xd;
+      &quot;packQty&quot;: 6762,&#xd;
+      &quot;qtyOrdered&quot;: 5896,&#xd;
+      &quot;qtyReceived&quot;: 39,&#xd;
+      &quot;cost&quot;: 8133.0450124379295,&#xd;
+      &quot;tax&quot;: 5580.840799736684,&#xd;
+      &quot;discount&quot;: 5903.276175548693,&#xd;
+      &quot;deposit&quot;: 8590.354277641083,&#xd;
+      &quot;vendorItemCode&quot;: &quot;string&quot;,&#xd;
+      &quot;vendorUpc&quot;: &quot;string&quot;,&#xd;
+      &quot;totalCost&quot;: 3500.612813036199&#xd;
+    }&#xd;
+  ]&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="JSR223 PreProcessor" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">String productId = vars.get(&quot;currentProductId&quot;)
+String stockQty  = vars.get(&quot;currentStock&quot;)
+
+vars.put(&quot;requestBody&quot;,&quot;&quot;)
+
+if(productId == null || productId.trim() == &quot;&quot;)
+{
+    log.info(&quot;No Product ID found&quot;)
+    return
+}
+
+// Stock = 0 only
+if(stockQty == &quot;0&quot;)
+{
+    vars.put(&quot;finalProductId&quot;, productId)
+
+    String body = &quot;&quot;&quot;
+{
+  &quot;productId&quot;: ${productId},
+  &quot;locationId&quot;: 2,
+  &quot;quantity&quot;: 100,
+  &quot;reason&quot;: &quot;Stock Update&quot;,
+  &quot;notes&quot;: &quot;Stock added from JMeter&quot;
+}
+&quot;&quot;&quot;
+
+    vars.put(&quot;requestBody&quot;, body.trim())
+
+    log.info(&quot;Stock is 0 -&gt; Sending adjustment for Product ID: &quot; + productId)
+}
+else
+{
+    log.info(&quot;Skipping Product ID: &quot; + productId + &quot; Stock: &quot; + stockQty)
+}</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+          </hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST ------&gt; Create Fake Items" enabled="false">
+            <stringProp name="HTTPSampler.port">5001</stringProp>
+            <stringProp name="HTTPSampler.path">/api/client/products</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;productName&quot;: &quot;${productName}&quot;,&#xd;
+  &quot;barcode&quot;: &quot;${barcode}&quot;,&#xd;
+  &quot;categoryId&quot;: ${categoryId},&#xd;
+  &quot;subCategoryId&quot;: ${subCategoryId},&#xd;
+  &quot;taxId&quot;: 2,&#xd;
+  &quot;depositId&quot;: null,&#xd;
+  &quot;uomId&quot;: ${uomId},&#xd;
+  &quot;isActive&quot;: true,&#xd;
+  &quot;allowReturn&quot;: true,&#xd;
+  &quot;trackInventory&quot;: true,&#xd;
+  &quot;prices&quot;: [&#xd;
+    {&#xd;
+      &quot;priceId&quot;: 0,&#xd;
+      &quot;productId&quot;: 0,&#xd;
+      &quot;changedPrice&quot;: 0,&#xd;
+      &quot;upcCode&quot;: &quot;${upcCode}&quot;,&#xd;
+      &quot;packQty&quot;: 1,&#xd;
+      &quot;cost&quot;: 0,&#xd;
+      &quot;price&quot;: ${price},&#xd;
+      &quot;salePrice&quot;: 0,&#xd;
+      &quot;minimumPrice&quot;: 0,&#xd;
+      &quot;label&quot;: &quot;in-store&quot;,&#xd;
+      &quot;promotionId&quot;: null,&#xd;
+      &quot;isDefault&quot;: true,&#xd;
+      &quot;locationId&quot;: 2,&#xd;
+      &quot;userId&quot;: 0&#xd;
+    }&#xd;
+  ],&#xd;
+  &quot;locations&quot;: [2]&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Create Random Item" enabled="false">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">import java.util.Locale
+
+def random = new Random()
+
+def categoryId      = vars.get(&quot;categoryId&quot;)
+def subCategoryId   = vars.get(&quot;subCategoryId&quot;)
+def categoryName    = vars.get(&quot;categoryName&quot;) ?: &quot;&quot;
+def subCategoryName = vars.get(&quot;subCategoryName&quot;) ?: &quot;&quot;
+
+if(!categoryId || !subCategoryId){
+    throw new Exception(&quot;categoryId / subCategoryId missing&quot;)
+}
+
+def brand = &quot;&quot;
+def itemName = &quot;&quot;
+def uomId = 2
+
+switch(categoryId){
+
+    case &quot;2&quot;:   // Beer
+
+        def brands = [&quot;Heineken&quot;,&quot;Budweiser&quot;,&quot;Corona&quot;,&quot;Modelo&quot;,&quot;Guinness&quot;]
+
+        def items = [
+            &quot;Strong Beer 12oz Can&quot;,
+            &quot;Light Premium Beer 24oz Can&quot;,
+            &quot;Lager Bottle&quot;,
+            &quot;IPA Bottle&quot;,
+            &quot;Coors Light 12oz Can&quot;,
+            &quot;Miller Lite 24oz Can&quot;,
+            &quot;SAPPORO DRAFT 12oz Can&quot;,
+            &quot;BECK&apos;S Bottle&quot;,
+            &quot;SAM ADAMS 12oz Can&quot;,
+            &quot;MOLSON GOLDEN Bottle&quot;
+        ]
+
+        brand = brands[random.nextInt(brands.size())]
+        itemName = items[random.nextInt(items.size())]
+
+        if(itemName.contains(&quot;12oz&quot;)){
+            uomId = 6
+        } else if(itemName.contains(&quot;24oz&quot;)){
+            uomId = 7
+        } else {
+            uomId = 2
+        }
+        break
+
+
+    case &quot;1&quot;:   // Liquor
+
+        def brands = [
+            &quot;Bacardi&quot;,&quot;Captain Morgan&quot;,&quot;Absolut&quot;,
+            &quot;Smirnoff&quot;,&quot;Jack Daniel&apos;s&quot;,
+            &quot;Jameson&quot;,&quot;Jim Beam&quot;
+        ]
+
+        def sizes = [&quot;50ml&quot;,&quot;100ml&quot;,&quot;200ml&quot;,&quot;375ml&quot;,&quot;500ml&quot;,&quot;750ml&quot;]
+
+        brand = brands[random.nextInt(brands.size())]
+
+        def size = sizes[random.nextInt(sizes.size())]
+
+        itemName = (subCategoryName ?: &quot;Liquor&quot;) + &quot; &quot; + size
+
+        if(size == &quot;50ml&quot;)       uomId = 8
+        else if(size == &quot;100ml&quot;) uomId = 15
+        else if(size == &quot;200ml&quot;) uomId = 13
+        else if(size == &quot;375ml&quot;) uomId = 14
+        else if(size == &quot;500ml&quot;) uomId = 2
+        else if(size == &quot;750ml&quot;) uomId = 3
+        else uomId = 2
+
+        break
+
+
+    case &quot;3&quot;:   // Wine
+
+        def brands = [&quot;Barefoot&quot;,&quot;Yellow Tail&quot;,&quot;Sutter Home&quot;]
+
+        def sizes = [&quot;375ml&quot;,&quot;500ml&quot;,&quot;750ml&quot;]
+
+        brand = brands[random.nextInt(brands.size())]
+
+        def size = sizes[random.nextInt(sizes.size())]
+
+        itemName = (subCategoryName ?: &quot;Wine&quot;) + &quot; &quot; + size
+
+        if(size == &quot;375ml&quot;)      uomId = 14
+        else if(size == &quot;500ml&quot;) uomId = 2
+        else if(size == &quot;750ml&quot;) uomId = 3
+        else uomId = 2
+
+        break
+
+
+    case &quot;6&quot;:   // Energy Drinks
+
+        def brands = [&quot;Red Bull&quot;,&quot;Monster&quot;,&quot;Rockstar&quot;,&quot;Prime&quot;]
+
+        brand = brands[random.nextInt(brands.size())]
+        itemName = (subCategoryName ?: &quot;Energy Drink&quot;) + &quot; 12oz Can&quot;
+        uomId = 6
+        break
+
+
+    case &quot;5&quot;:   // Carbonated Drinks
+
+        def brands = [&quot;Coca Cola&quot;,&quot;Pepsi&quot;,&quot;Sprite&quot;,&quot;Canada Dry&quot;]
+
+        brand = brands[random.nextInt(brands.size())]
+        itemName = (subCategoryName ?: &quot;Soft Drink&quot;) + &quot; 12oz Can&quot;
+        uomId = 6
+        break
+
+
+    case &quot;7&quot;:   // Canned Cocktails
+
+        def brands = [&quot;High Noon&quot;,&quot;White Claw&quot;,&quot;Truly&quot;]
+
+        brand = brands[random.nextInt(brands.size())]
+        itemName = (subCategoryName ?: &quot;Cocktail&quot;) + &quot; 12oz Can&quot;
+        uomId = 6
+        break
+
+
+    default:
+
+        def brands = [&quot;Generic&quot;,&quot;Fresh&quot;,&quot;Classic&quot;,&quot;Premium&quot;]
+
+        brand = brands[random.nextInt(brands.size())]
+        itemName = (subCategoryName ?: &quot;Item&quot;)
+        uomId = 2
+}
+
+
+//Name Duplication SKip
+
+def usedNames = props.get(&quot;USED_PRODUCT_NAMES&quot;)
+
+if(usedNames == null){
+    usedNames = new HashSet()
+}
+
+def productName = &quot;&quot;
+def barcode = &quot;&quot;
+def upcCode = &quot;&quot;
+
+int retry = 0
+boolean generated = false
+
+while(retry &lt; 10){
+
+    def uniqueNum = System.currentTimeMillis().toString() +
+                    ctx.getThreadNum() +
+                    vars.getIteration() +
+                    retry
+
+    productName = brand + &quot; &quot; + itemName + &quot; &quot; + uniqueNum.takeRight(6)
+
+    if(!usedNames.contains(productName)){
+
+        usedNames.add(productName)
+
+        barcode = uniqueNum.takeRight(10)
+        upcCode = uniqueNum.reverse().takeRight(10)
+
+        generated = true
+        break
+    }
+
+    retry++
+}
+
+if(!generated){
+    throw new Exception(&quot;Unable to generate unique product name&quot;)
+}
+
+props.put(&quot;USED_PRODUCT_NAMES&quot;, usedNames)
+
+// ------------------------------------------------------
+// Random Price
+// ------------------------------------------------------
+def priceList = [
+    2.99,3.99,4.99,5.99,6.99,
+    7.99,8.99,9.99,10.99,
+    12.99,14.99,19.99
+]
+
+def price = priceList[random.nextInt(priceList.size())]
+
+def finalPrice = String.format(Locale.US,&quot;%.2f&quot;,price)
+
+// ------------------------------------------------------
+// Save Variables
+// ------------------------------------------------------
+vars.put(&quot;productName&quot;, productName)
+vars.put(&quot;barcode&quot;, barcode)
+vars.put(&quot;upcCode&quot;, upcCode)
+vars.put(&quot;price&quot;, finalPrice)
+vars.put(&quot;uomId&quot;, uomId.toString())
+
+vars.put(&quot;categoryId&quot;, categoryId)
+vars.put(&quot;subCategoryId&quot;, subCategoryId)
+
+// ------------------------------------------------------
+// Logs
+// ------------------------------------------------------
+log.info(&quot;Generated Product = &quot; + productName)
+log.info(&quot;categoryId = &quot; + categoryId)
+log.info(&quot;subCategoryId = &quot; + subCategoryId)
+log.info(&quot;Price = &quot; + finalPrice)
+log.info(&quot;UOMID = &quot; + uomId)</stringProp>
+            </JSR223PreProcessor>
+            <hashTree/>
+            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Item Creation Assertion" enabled="false">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters"></stringProp>
+              <stringProp name="filename"></stringProp>
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">def expected = vars.get(&quot;productName&quot;)
+def actual   = vars.get(&quot;createdProductName&quot;)
+
+if(!actual || actual == &quot;NOT_FOUND&quot;){
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(&quot;createdProductName not extracted&quot;)
+    return
+}
+
+if(expected != actual){
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage(
+        &quot;Mismatch Expected=&quot; + expected + &quot; Actual=&quot; + actual
+    )
+    return
+}
+
+AssertionResult.setFailure(false)
+log.info(&quot;Product Name Matched&quot;)</stringProp>
+            </JSR223Assertion>
+            <hashTree/>
+          </hashTree>
+          <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="Real Items CSV path" enabled="false">
+            <stringProp name="delimiter">,</stringProp>
+            <stringProp name="fileEncoding"></stringProp>
+            <stringProp name="filename">D:/JMeter-5.6.3/Collection/CloudPOS/dataCSV/final item/itemlatest.csv</stringProp>
+            <boolProp name="ignoreFirstLine">true</boolProp>
+            <boolProp name="quotedData">false</boolProp>
+            <boolProp name="recycle">false</boolProp>
+            <stringProp name="shareMode">shareMode.thread</stringProp>
+            <boolProp name="stopThread">true</boolProp>
+            <stringProp name="variableNames">productName,subCategoryId,categoryId,uomId,price,barcode</stringProp>
+          </CSVDataSet>
+          <hashTree/>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST ------&gt; Create Item Real Data(CSV)" enabled="false">
+            <stringProp name="HTTPSampler.port">5001</stringProp>
+            <stringProp name="HTTPSampler.path">/api/client/products</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{&#xd;
+  &quot;productName&quot;: &quot;${productName}&quot;,&#xd;
+  &quot;barcode&quot;: &quot;${barcode}&quot;,&#xd;
+  &quot;categoryId&quot;: ${categoryId},&#xd;
+  &quot;subCategoryId&quot;: ${subCategoryId},&#xd;
+  &quot;taxId&quot;: 2,&#xd;
+  &quot;depositId&quot;: null,&#xd;
+  &quot;uomId&quot;: ${uomId},&#xd;
+  &quot;isActive&quot;: true,&#xd;
+  &quot;allowReturn&quot;: true,&#xd;
+  &quot;trackInventory&quot;: true,&#xd;
+  &quot;prices&quot;: [&#xd;
+    {&#xd;
+      &quot;priceId&quot;: 0,&#xd;
+      &quot;productId&quot;: 0,&#xd;
+      &quot;changedPrice&quot;: 0,&#xd;
+      &quot;upcCode&quot;: &quot;&quot;,&#xd;
+      &quot;packQty&quot;: 1,&#xd;
+      &quot;cost&quot;: 0,&#xd;
+      &quot;price&quot;: ${price},&#xd;
+      &quot;salePrice&quot;: 0,&#xd;
+      &quot;minimumPrice&quot;: 0,&#xd;
+      &quot;label&quot;: &quot;in-store&quot;,&#xd;
+      &quot;promotionId&quot;: null,&#xd;
+      &quot;isDefault&quot;: true,&#xd;
+      &quot;locationId&quot;: 2,&#xd;
+      &quot;userId&quot;: 0&#xd;
+    }&#xd;
+  ],&#xd;
+  &quot;locations&quot;: [2]&#xd;
+}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON Extractor" enabled="false">
+              <stringProp name="JSONPostProcessor.referenceNames">Productname</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.productName</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers"></stringProp>
+            </JSONPostProcessor>
+            <hashTree/>
+          </hashTree>
+        </hashTree>
+      </hashTree>
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+      <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+      <ResultCollector guiclass="TableVisualizer" testclass="ResultCollector" testname="View Results in Table" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
